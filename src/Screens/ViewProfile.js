@@ -1,49 +1,90 @@
-
-
-import React from 'react';
-import { View, Text, ScrollView } from 'react-native';
-import { Avatar, Card, FAB } from 'react-native-paper';
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  ScrollView,
+  Button
+} from 'react-native';
+import { Card, Avatar, Divider, List, Chip, FAB, Text } from 'react-native-paper';
 import styles from '../Styles/styles';
-
+ 
 const ViewProfile = ({ route, navigation }) => {
-  const { perfil } = route.params;
-
-  const getInitials = () => {
-    return `${perfil.name[0]}${perfil.surname[0]}`.toUpperCase();
-  };
-
+  const { profile } = route.params;
+ 
+  useEffect(() => {
+    // Log para tracking
+    console.log('Visualizando perfil de:', profile.name);
+  }, [profile.name]);
+ 
   const handleVolver = () => {
     navigation.goBack();
   };
-
+ 
+  const getInitials = () => {
+    return `${profile.name}${profile.lastname}`.toUpperCase();
+  };
+ 
   return (
-    <ScrollView>
-      <View style={styles.container}>
-        <Avatar.Text 
-          size={80} 
-          label={getInitials()} 
-          style={{ alignSelf: 'center', marginBottom: 20 }} 
+    <ScrollView style={styles.container}>
+      <View style={styles.profileHeader}>
+        <Avatar.Text
+          size={100}
+          label={getInitials()}
+          style={styles.avatar}
         />
-        <Text style={styles.title}>Perfil del Usuario</Text>
-
-        <Card style={styles.card}>
+        <Text style={styles.profileName}>
+          {profile.name} {profile.lastName}
+        </Text>
+      </View>
+ 
+      <Card style={styles.profileCard}>
+        <Card.Content>
+          <Text style={styles.sectionTitle}>Información de Contacto</Text>
+          <Divider style={styles.divider} />
+          
+          <List.Item
+            title="Email"
+            description={profile.email}
+            left={props => <List.Icon {...props} icon="email" />}
+            style={styles.listItem}
+          />
+          
+          <List.Item
+            title="Teléfono"
+            description={profile.phone}
+            left={props => <List.Icon {...props} icon="phone" />}
+            style={styles.listItem}
+          />
+        </Card.Content>
+      </Card>
+ 
+      {profile.description && (
+        <Card style={styles.profileCard}>
           <Card.Content>
-            <Text><Text style={styles.label}>Nombre:</Text> {perfil.name}</Text>
-            <Text><Text style={styles.label}>Apellido:</Text> {perfil.surname}</Text>
-            <Text><Text style={styles.label}>Email:</Text> {perfil.email}</Text>
-            <Text><Text style={styles.label}>Teléfono:</Text> {perfil.phone}</Text>
-            <Text><Text style={styles.label}>Descripción:</Text> {perfil.description}</Text>
+            <Text style={styles.sectionTitle}>Acerca de mí</Text>
+            <Divider style={styles.divider} />
+            <Text style={styles.biografia}>
+              {profile.description}
+            </Text>
           </Card.Content>
         </Card>
+      )}
+ 
+      <View style={styles.buttonContainer}>
+        <Button
+          title="Editar Perfil"
+          onPress={handleVolver}
+          color="#6200EE"
+        />
       </View>
-
+ 
       <FAB
         style={styles.fab}
         icon="arrow-left"
         onPress={handleVolver}
+        label="Volver"
       />
     </ScrollView>
   );
 };
-
+ 
 export default ViewProfile;
